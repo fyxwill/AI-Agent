@@ -1,0 +1,1 @@
+{"id":1,"path":"D:\\AI Agent\\examples\\web_game_agent\\outputs\\pages-20261118-142916\\page-06-f29b8c42\\shot.png","zoom":1.4}

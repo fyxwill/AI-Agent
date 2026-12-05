@@ -1,0 +1,86 @@
+{
+  "accounts": [
+    {
+      "name": "1号",
+      "account": "ba21g959",
+      "password": "a1234567",
+      "accel_url": "https://7tu7tu.com/dldl?gid=1024587&pid=797&token=BASE64YzM0OHVGZzliK3lZRVNNSEdSMXo4TWt5M29QdWhtUnlCUmdxVGVSWi9YbDBXNkJJT25mdlYyU3BURzYrcTZXNzc1M3BZdXo2aUNzY2ZWdkEwMllSakQzMXZ0OTNNWU5kRFZhS0xLN2pHczJjZ3NTSC9rVklhVk9FazRSZEE1MjNjR1VhV0hxNzBZNXBiZFA5SmUwQzFjeWcyZm96anRUMDZqbzVLSEVDM1k2cWRFUUdvSklJKzBMaWRTenBRUU1iTGFFS0FNbGlQTGhzd2VlUnYrdXBnNlorM3R6bG82ZjViTjZBWDd1UTYyR0g3WndMdUR5MnR2RkJFV1FjOWI4WXdIZXI2Rm5mRUNCR3F3&time=1795153688692&sign=0f10544ef8dccd854b799a45150e0ac4&appVer=&platCode=37wan&IMEI=&isPcLauncher=true",
+      "accel_at": 1795153693.3786342
+    },
+    {
+      "name": "46号",
+      "account": "ba21g946",
+      "password": "a1234567"
+    },
+    {
+      "name": "47号",
+      "account": "ba21g947",
+      "password": "a1234567"
+    },
+    {
+      "name": "48号",
+      "account": "ba21g948",
+      "password": "a1234567"
+    },
+    {
+      "name": "49号",
+      "account": "ba21g949",
+      "password": "a1234567"
+    },
+    {
+      "name": "50号",
+      "account": "ba21g950",
+      "password": "a1234567"
+    },
+    {
+      "name": "51号",
+      "account": "ba21g951",
+      "password": "a1234567"
+    },
+    {
+      "name": "52号",
+      "account": "ba21g952",
+      "password": "a1234567"
+    },
+    {
+      "name": "53号",
+      "account": "ba21g953",
+      "password": "a1234567"
+    },
+    {
+      "name": "54号",
+      "account": "ba21g954",
+      "password": "a1234567"
+    },
+    {
+      "name": "55号",
+      "account": "ba21g955",
+      "password": "a1234567"
+    },
+    {
+      "name": "56号",
+      "account": "ba21g956",
+      "password": "a1234567"
+    },
+    {
+      "name": "57号",
+      "account": "ba21g957",
+      "password": "a1234567"
+    },
+    {
+      "name": "58号",
+      "account": "ba21g958",
+      "password": "a1234567"
+    }
+  ],
+  "current": "1号",
+  "target": 120,
+  "schedule": {
+    "enabled": false,
+    "times": [
+      "08:00",
+      "20:00"
+    ],
+    "account": "1号"
+  }
+}

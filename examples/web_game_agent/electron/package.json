@@ -1,0 +1,43 @@
+{
+  "name": "douluo-game-browser",
+  "version": "0.1.0",
+  "description": "斗罗大陆 H5 加速版浏览器 + 日常自动化控制台",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.dsh.douluo.agent",
+    "productName": "斗罗加速浏览器",
+    "directories": {
+      "output": "../dist-electron"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "../webui", "to": "webui", "filter": ["**/*"] },
+      { "from": "../templates", "to": "templates", "filter": ["**/*"] },
+      { "from": "../profiles", "to": "profiles", "filter": ["**/*"] },
+      { "from": "../.pybuild/WebAgent", "to": "python", "filter": ["**/*"] }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

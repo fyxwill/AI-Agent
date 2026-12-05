@@ -1,0 +1,48 @@
+[
+  {
+    "started": 1795077626.6887114,
+    "ended": 1795077724.1924431,
+    "duration": 97.5,
+    "account": "1号",
+    "target": 120,
+    "activity": null,
+    "ok": false,
+    "error": "RuntimeError: 没能进入主城（entry）",
+    "run_dir": "D:\\AI Agent\\examples\\web_game_agent\\outputs\\run-20261119-164027",
+    "shot_dir": "run-20261119-164027",
+    "shots": [
+      "flow-026.png",
+      "flow-027.png",
+      "flow-028.png",
+      "flow-029.png",
+      "flow-030.png",
+      "flow-031.png"
+    ]
+  },
+  {
+    "started": 1795077509.0212166,
+    "ended": 1795077563.219192,
+    "duration": 54.2,
+    "account": "1号",
+    "target": 120,
+    "activity": null,
+    "ok": false,
+    "error": "RuntimeError: Chrome 调试端口没起来。\n  Chrome 进程是否已退出：True\n  Chrome 输出（最后几行）：\nC:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --no-sandbox --disable-gpu --remote-debugging-port=9333 --user-data-dir=D:\\AI Agent\\examples\\web_game_agent\\.accounts\\acc1 --window-size=1280,860 --no-first-run --no-default-browser-check --force-device-scale-factor=1 --disable-background-networking --disable-features=Translate,MediaRouter --disable-crash-reporter --disable-breakpad --no-crash-upload --mute-audio about:blank\n[1119/163857.489:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:431] OpenProcess: 拒绝访问。 (0x5)\n[20940:24192:1119/163858.047:FATAL:mojo\\public\\cpp\\platform\\platform_channel.cc:112] Check failed: . : 拒绝访问。 (0x5)\n[20940:10616:1119/163858.064:ERROR:chrome\\installer\\util\\google_update_settings_win.cc:270] Failed opening key Software\\Google\\Update\\ClientStateMedium\\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5\n\nDevTools listening on ws://127.0.0.1:9333/devtools/browser/7bda3e1f-5e5b-4d38-ba1b-f9eb93753802\n[1119/163858.361:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:145] crash server failed to launch, self-terminating\n  常见原因与处理：\n  1) 若出现 'crashpad ... OpenProcess: 拒绝访问' → 安全软件拦截了崩溃上报进程；\n     本程序已加 --disable-crash-reporter/--disable-breakpad，仍失败请把该目录加入杀毒白名单。\n  2) 若出现 '已在另一个浏览器会话中打开' → 该 profile 被占用：关掉残留 chrome.exe；\n  3) 端口被占用 → 换个端口（--port）；\n  4) 用管理员/受限令牌运行可能失败 → 用普通终端运行，不要放进沙箱。\n  完整日志：D:\\AI Agent\\examples\\web_game_agent\\logs\\chrome-start.log",
+    "run_dir": "",
+    "shot_dir": "",
+    "shots": []
+  },
+  {
+    "started": 1795077373.61415,
+    "ended": 1795077401.9539704,
+    "duration": 28.3,
+    "account": "1号",
+    "target": 120,
+    "activity": null,
+    "ok": false,
+    "error": "RuntimeError: Chrome 调试端口没起来。\n  Chrome 进程是否已退出：True\n  Chrome 输出（最后几行）：\nC:\\Program Files\\Google\\Chrome\\Application\\chrome.exe --remote-debugging-port=9333 --user-data-dir=D:\\AI Agent\\examples\\web_game_agent\\.accounts\\acc1 --window-size=1280,860 --no-first-run --no-default-browser-check --force-device-scale-factor=1 --disable-background-networking --disable-features=Translate,MediaRouter --mute-audio about:blank\n[1119/163616.217:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:431] OpenProcess: 拒绝访问。 (0x5)\n[1119/163616.291:ERROR:third_party\\crashpad\\crashpad\\client\\crashpad_client_win.cc:145] crash server failed to launch, self-terminating\n  常见原因：\n  1) 用户的 Chrome 已占用默认配置 → 用 --user-data-dir 指定独立目录（本程序已用绝对路径）；\n  2) 该 profile 目录被另一个 Chrome 实例占用 → 关掉残留 Chrome；\n  3) 端口被占用 → 换 --port；\n  4) 被杀毒/沙箱拦截 → 用普通命令行直接运行。\n  完整日志：D:\\AI Agent\\examples\\web_game_agent\\logs\\chrome-start.log",
+    "run_dir": "",
+    "shot_dir": "",
+    "shots": []
+  }
+]

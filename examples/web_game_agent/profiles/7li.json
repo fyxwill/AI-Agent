@@ -1,0 +1,203 @@
+{
+  "name": "七里 · 斗罗大陆H5（青春版）",
+  "url": "https://game.7li.cn/#/play/179/572",
+  "headless": false,
+  "profile_dir": ".accounts/acc1",
+  "mode": "llm",
+  "_说明_viewport": "视口锁死是坐标稳定的前提：H5 游戏按 innerWidth/Height 等比缩放，视口一变按钮位置就变。启动时如果锁不住会告警。",
+  "viewport": [
+    1279,
+    716,
+    1.0
+  ],
+  "_说明": "LayaAir canvas + 跨域 iframe，DOM 读不到。打法是两层 OCR：screen 整屏粗扫(psm=11, ~3s)，局部区域灰度二值化精读(<1s)。布局固定，坐标也可写死兜底。",
+  "allow_texts": [
+    "点击返回",
+    "返回",
+    "进入游戏",
+    "选服",
+    "公告",
+    "关闭",
+    "确定",
+    "取消",
+    "领取",
+    "签到",
+    "日常",
+    "任务",
+    "跳过",
+    "同意",
+    "登录",
+    "开始",
+    "继续",
+    "一键领取",
+    "全部领取",
+    "使用"
+  ],
+  "deny_texts": [
+    "充值",
+    "支付",
+    "购买",
+    "付款",
+    "下单",
+    "钻石",
+    "月卡",
+    "礼包",
+    "首充",
+    "删除",
+    "注销",
+    "解绑",
+    "退出登录",
+    "退出游戏",
+    "解散",
+    "清空",
+    "重置",
+    "举报"
+  ],
+  "max_actions_per_minute": 20,
+  "ocr": {
+    "enabled": true,
+    "regions": {
+      "screen": {
+        "crop": null,
+        "zoom": 1.4,
+        "psm": 11
+      },
+      "bottom": {
+        "crop": [
+          0.0,
+          0.86,
+          1.0,
+          0.14
+        ],
+        "zoom": 3.0,
+        "relative": true,
+        "grayscale": true,
+        "threshold": 120,
+        "psm": 6
+      },
+      "button": {
+        "crop": [
+          0.375,
+          0.684,
+          0.281,
+          0.098
+        ],
+        "zoom": 3.0,
+        "relative": true,
+        "grayscale": true,
+        "threshold": 150,
+        "psm": 6
+      },
+      "agree": {
+        "crop": [
+          0.375,
+          0.768,
+          0.328,
+          0.07
+        ],
+        "zoom": 3.0,
+        "relative": true,
+        "grayscale": true,
+        "threshold": 150,
+        "psm": 6
+      },
+      "server": {
+        "crop": [
+          0.375,
+          0.635,
+          0.281,
+          0.063
+        ],
+        "zoom": 3.0,
+        "relative": true,
+        "grayscale": true,
+        "threshold": 150,
+        "psm": 6
+      }
+    },
+    "wait_stable": false
+  },
+  "tasks": [
+    {
+      "name": "登录进游戏",
+      "goal": "把游戏跑到可以正常游玩的主界面：关掉所有公告弹窗（点「点击返回」），勾选同意协议，然后点「进入游戏」。完成后结束。",
+      "every_minutes": 60,
+      "max_steps": 15
+    },
+    {
+      "name": "领日常奖励",
+      "goal": "找到并领取所有能领的每日奖励、签到、邮件奖励，领完就结束。绝对不要点任何花钱的按钮。",
+      "every_minutes": 180,
+      "max_steps": 25
+    },
+    {
+      "name": "清体力",
+      "goal": "把当前体力用来打副本或扫荡，直到体力不足一次战斗为止，然后结束。",
+      "every_minutes": 120,
+      "max_steps": 30
+    }
+  ],
+  "main_city_map": {
+    "日常": [
+      80,
+      228
+    ],
+    "商城": [
+      80,
+      337
+    ],
+    "斗魂场": [
+      80,
+      380
+    ],
+    "活动福利": [
+      1203,
+      290
+    ],
+    "百亿补贴": [
+      1160,
+      265
+    ],
+    "武魂": [
+      542,
+      697
+    ],
+    "背包": [
+      607,
+      697
+    ],
+    "人物": [
+      655,
+      697
+    ],
+    "更多": [
+      700,
+      697
+    ]
+  },
+  "template_dir": "templates",
+  "template_threshold": 0.85,
+  "state_templates": {
+    "announcement": [
+      "ann_back.png"
+    ],
+    "entry": [
+      "entry_btn.png"
+    ],
+    "main_city": [
+      "city_hud.png"
+    ]
+  },
+  "click_templates": {
+    "announcement_close": "ann_back.png",
+    "enter_game": "entry_btn.png"
+  },
+  "use_accel": true,
+  "accel_ttl": 1800,
+  "accel_speed": 4,
+  "offscreen": true,
+  "window_size": [
+    1920,
+    1040
+  ]
+}

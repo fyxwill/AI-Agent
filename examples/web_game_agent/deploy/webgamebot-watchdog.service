@@ -1,0 +1,6 @@
+[Unit]
+Description=Web game bot watchdog (memory + liveness)
+
+[Service]
+Type=oneshot
+ExecStart=/opt/webgamebot/watchdog.sh

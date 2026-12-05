@@ -1,0 +1,74 @@
+[16:23:05] === Web 控制台启动 === 目标活跃度 120
+[16:23:34] ✘ 出错：RuntimeError: Chrome 调试端口没起来。常见原因：
+  1) 9222 端口被别的 Chrome 占用 → 换 --port；
+  2) 当前环境禁止启动子进程/命名管道（例如被沙箱限制）→ 用普通命令行直接运行本脚本；
+  3) Chrome 版本太老不支持 --headless=new → 改用 headless=False 打开有界面窗口。
+[16:30:36] === Web 控制台启动 === 目标活跃度 120
+[16:31:04] ✘ 出错：RuntimeError: Chrome 调试端口没起来。常见原因：
+  1) 9222 端口被别的 Chrome 占用 → 换 --port；
+  2) 当前环境禁止启动子进程/命名管道（例如被沙箱限制）→ 用普通命令行直接运行本脚本；
+  3) Chrome 版本太老不支持 --headless=new → 改用 headless=False 打开有界面窗口。
+[16:35:06] 配置已保存（账号 1 个，定时 关）
+[16:36:13] === Web 控制台启动 === 账号 1号 目标 120
+[16:36:41] ✘ 出错：RuntimeError: Chrome 调试端口没起来。
+  Chrome 进程是否已退出：True
+  Chrome 输出（最后几行）：
+C:\Program Files\Google\Chrome\Application\chrome.exe --remote-debugging-port=9333 --user-data-dir=D:\AI Agent\examples\web_game_agent\.accounts\acc1 --window-size=1280,860 --no-first-run --no-default-browser-check --force-device-scale-factor=1 --disable-background-networking --disable-features=Translate,MediaRouter --mute-audio about:blank
+[1119/163616.217:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:431] OpenProcess: 拒绝访问。 (0x5)
+[1119/163616.291:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:145] crash server failed to launch, self-terminating
+  常见原因：
+  1) 用户的 Chrome 已占用默认配置 → 用 --user-data-dir 指定独立目录（本程序已用绝对路径）；
+  2) 该 profile 目录被另一个 Chrome 实例占用 → 关掉残留 Chrome；
+  3) 端口被占用 → 换 --port；
+  4) 被杀毒/沙箱拦截 → 用普通命令行直接运行。
+  完整日志：D:\AI Agent\examples\web_game_agent\logs\chrome-start.log
+[16:38:29] === Web 控制台启动 === 账号 1号 目标 120
+[16:39:23] ✘ 出错：RuntimeError: Chrome 调试端口没起来。
+  Chrome 进程是否已退出：True
+  Chrome 输出（最后几行）：
+C:\Program Files\Google\Chrome\Application\chrome.exe --no-sandbox --disable-gpu --remote-debugging-port=9333 --user-data-dir=D:\AI Agent\examples\web_game_agent\.accounts\acc1 --window-size=1280,860 --no-first-run --no-default-browser-check --force-device-scale-factor=1 --disable-background-networking --disable-features=Translate,MediaRouter --disable-crash-reporter --disable-breakpad --no-crash-upload --mute-audio about:blank
+[1119/163857.489:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:431] OpenProcess: 拒绝访问。 (0x5)
+[20940:24192:1119/163858.047:FATAL:mojo\public\cpp\platform\platform_channel.cc:112] Check failed: . : 拒绝访问。 (0x5)
+[20940:10616:1119/163858.064:ERROR:chrome\installer\util\google_update_settings_win.cc:270] Failed opening key Software\Google\Update\ClientStateMedium\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/7bda3e1f-5e5b-4d38-ba1b-f9eb93753802
+[1119/163858.361:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:145] crash server failed to launch, self-terminating
+  常见原因与处理：
+  1) 若出现 'crashpad ... OpenProcess: 拒绝访问' → 安全软件拦截了崩溃上报进程；
+     本程序已加 --disable-crash-reporter/--disable-breakpad，仍失败请把该目录加入杀毒白名单。
+  2) 若出现 '已在另一个浏览器会话中打开' → 该 profile 被占用：关掉残留 chrome.exe；
+  3) 端口被占用 → 换个端口（--port）；
+  4) 用管理员/受限令牌运行可能失败 → 用普通终端运行，不要放进沙箱。
+  完整日志：D:\AI Agent\examples\web_game_agent\logs\chrome-start.log
+[16:40:26] === Web 控制台启动 === 账号 1号 目标 120
+[16:40:33] === 状态机启动 | 目标=main_city | 最多 25 轮 | 超时 300s ===
+[16:40:33] --- 第 1 轮 | 已用 0s ---
+[16:40:33]   [状态] bind_phone ← DOM 含「跳过绑定」(可见)
+[16:40:34]   [空闲] 页面已就绪（等待 2s）
+[16:40:46]   [动作] skip_bind (8.3s) 鼠标点击最小节点 @(748,428) 第1次 ✔ bind_phone → unknown
+[16:40:46] --- 第 2 轮 | 已用 13s ---
+[16:40:47]   [状态] announcement ← 底部条带含「点击返回」
+[16:40:54]   [动作] close_announcement (5.3s) 模板命中 ann_back.png 1.00 @(624,678) ✔ announcement → entry
+[16:40:54] --- 第 3 轮 | 已用 22s ---
+[16:40:55]   [状态] entry ← 模板 entry_btn.png 命中 1.00 @(598,508)
+[16:41:03]     [心跳] 仍在执行 agree_and_enter（已 8s）
+[16:41:08]     [心跳] 仍在执行 agree_and_enter（已 13s）
+[16:41:13]     [心跳] 仍在执行 agree_and_enter（已 18s）
+[16:41:18]   [动作] agree_and_enter (20.7s) 模板点进入 entry_btn.png 1.00 @(598,508)（仍停留） ✘ 状态没变（第 1 次）
+[16:41:18] --- 第 4 轮 | 已用 45s ---
+[16:41:18]   [状态] entry
+[16:41:28]     [心跳] 仍在执行 agree_and_enter（已 10s）
+[16:41:33]     [心跳] 仍在执行 agree_and_enter（已 15s）
+[16:41:38]     [心跳] 仍在执行 agree_and_enter（已 20s）
+[16:41:41]   [动作] agree_and_enter (20.6s) 模板点进入 entry_btn.png 1.00 @(598,508)（仍停留） ✘ 状态没变（第 2 次）
+[16:41:41] --- 第 5 轮 | 已用 68s ---
+[16:41:41]   [状态] entry
+[16:41:48]     [心跳] 仍在执行 agree_and_enter（已 7s）
+[16:41:53]     [心跳] 仍在执行 agree_and_enter（已 12s）
+[16:41:58]     [心跳] 仍在执行 agree_and_enter（已 17s）
+[16:42:03]   [动作] agree_and_enter (20.4s) 模板点进入 entry_btn.png 1.00 @(598,508)（仍停留） ✘ 状态没变（第 3 次）
+[16:42:03] --- 第 6 轮 | 已用 91s ---
+[16:42:04]   [状态] entry
+[16:42:04]   ✘ 状态「entry」可用动作都失败 3 次，放弃
+[16:42:04] 进入主城：False 用时 Nones
+[16:42:04] ✘ 出错：RuntimeError: 没能进入主城（entry）

@@ -1,0 +1,7 @@
+At D:\AI Agent\examples\web_game_agent\ocr_server.ps1:34 char:1
++ }
++ ~
+Unexpected token '}' in expression or statement.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : UnexpectedToken
+ 

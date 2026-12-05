@@ -1,0 +1,28 @@
+[Unit]
+Description=Web game UI automation (Xvfb + Chrome + agent daemon)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/webgamebot
+Environment=PYTHONIOENCODING=utf-8
+Environment=DISPLAY=:99
+# 用 xvfb-run 起一个虚拟屏，Chrome 以"有界面"方式跑在虚拟屏里：
+# 既不会真的开窗口，又不是 headless（更像真人浏览器，也不容易被子检测）
+ExecStart=/usr/bin/xvfb-run -a -s "-screen 0 1280x860x24 -nolisten tcp" \
+    /usr/bin/python3 /opt/webgamebot/run_daemon.py \
+        --profile profiles/7li.json --real --visible --port 9222 --tick 30
+Restart=always
+RestartSec=20
+# 内存护栏：实测进游戏后 Chrome 约 790MB（峰值 835MB），系统可用只剩 ~250MB。
+# 894MB 机器上设 850M 上限，超了就杀掉重启，保住整机不卡死（之前 QQ 机器人就是内存不够把 SSH 拖死的）。
+# 升到 2GB 后可以改成 1400M。
+MemoryMax=850M
+MemorySwapMax=1G
+OOMPolicy=stop
+StandardOutput=append:/var/log/webgamebot/daemon.out
+StandardError=append:/var/log/webgamebot/daemon.err
+
+[Install]
+WantedBy=multi-user.target

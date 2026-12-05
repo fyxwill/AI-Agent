@@ -1,0 +1,30 @@
+{
+  "name": "摸鱼江湖（本地测试页）",
+  "url": "mock",
+  "headless": true,
+  "profile_dir": ".profiles/mock",
+  "mode": "scripted",
+  "allow_texts": ["领取金币", "讨伐妖兽", "打坐恢复", "升级"],
+  "deny_texts": ["充值", "支付", "购买", "删除", "退出"],
+  "max_actions_per_minute": 60,
+  "ocr": {
+    "enabled": true,
+    "regions": {
+      "hud": { "crop": [0.05, 0.10, 0.90, 0.13], "zoom": 3, "relative": true }
+    }
+  },
+  "tasks": [
+    {
+      "name": "练到 Lv.3",
+      "goal": "把角色等级提升到 Lv.3。体力不够就用「打坐恢复」，能升级就点「升级」，其余时间打怪。",
+      "every_minutes": 1,
+      "max_steps": 30
+    },
+    {
+      "name": "领金币",
+      "goal": "点一次「领取金币」就算完成。",
+      "every_minutes": 5,
+      "max_steps": 3
+    }
+  ]
+}

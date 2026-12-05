@@ -1,0 +1,66 @@
+{
+  "武魂": {
+    "x": 542,
+    "y": 694,
+    "w": 60,
+    "h": 40,
+    "template": "main_city/武魂.png",
+    "score": 1.0
+  },
+  "背包": {
+    "x": 607,
+    "y": 694,
+    "w": 60,
+    "h": 40,
+    "template": "main_city/背包.png",
+    "score": 1.0
+  },
+  "人物": {
+    "x": 655,
+    "y": 694,
+    "w": 60,
+    "h": 40,
+    "template": "main_city/人物.png",
+    "score": 1.0
+  },
+  "更多": {
+    "x": 700,
+    "y": 694,
+    "w": 60,
+    "h": 40,
+    "template": "main_city/更多.png",
+    "score": 1.0
+  },
+  "累充壕礼": {
+    "x": 100,
+    "y": 160,
+    "w": 70,
+    "h": 60,
+    "template": "main_city/累充壕礼.png",
+    "score": 1.0
+  },
+  "商城": {
+    "x": 100,
+    "y": 375,
+    "w": 70,
+    "h": 60,
+    "template": "main_city/商城.png",
+    "score": 1.0
+  },
+  "斗魂场": {
+    "x": 100,
+    "y": 440,
+    "w": 70,
+    "h": 60,
+    "template": "main_city/斗魂场.png",
+    "score": 1.0
+  },
+  "魂师进阶": {
+    "x": 100,
+    "y": 505,
+    "w": 70,
+    "h": 60,
+    "template": "main_city/魂师进阶.png",
+    "score": 1.0
+  }
+}

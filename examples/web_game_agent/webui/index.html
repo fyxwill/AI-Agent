@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>斗罗日常自动化 · 控制台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --panel2:#1e2230; --line:#2a3040;
+    --text:#e6e9ef; --muted:#8b93a7; --accent:#4f8cff; --ok:#36c98b; --warn:#f5a623; --err:#ff5c5c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.6 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+       background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--panel);
+         border-bottom:1px solid var(--line);flex:0 0 auto}
+  header h1{font-size:15px;margin:0;font-weight:600}
+  .pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--panel2);color:var(--muted)}
+  .pill.running{background:rgba(79,140,255,.15);color:var(--accent)}
+  .pill.done{background:rgba(54,201,139,.15);color:var(--ok)}
+  .pill.error{background:rgba(255,92,92,.15);color:var(--err)}
+  main{flex:1;display:grid;grid-template-columns:340px 1fr;min-height:0}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:14px;overflow:auto}
+  section{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+  .card h2{font-size:12px;color:var(--muted);margin:0 0 10px;font-weight:600;letter-spacing:.5px}
+  .field{margin-bottom:9px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  input,select{width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line);
+        background:#0f131a;color:var(--text);outline:none;font-size:13px}
+  input:focus,select:focus{border-color:var(--accent)}
+  .row{display:flex;gap:8px;margin-top:10px}
+  button{flex:1;padding:9px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:600;font-size:13px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .primary{background:var(--accent);color:#fff}
+  .danger{background:#33202a;color:#ff8f8f;border:1px solid #4a2a36}
+  .ghost{background:#232838;color:var(--muted);border:1px solid var(--line)}
+  .progress .num{font-size:28px;font-weight:700;line-height:1.1}
+  .progress .num small{font-size:13px;color:var(--muted);font-weight:400}
+  .bar{height:9px;border-radius:99px;background:#0b0e13;margin-top:9px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3d6fd8,#36c98b);transition:width .4s}
+  .phase{margin-top:9px;font-size:12.5px;color:var(--muted)}
+  .phase b{color:var(--text)}
+  .err{color:var(--err);font-size:12px;margin-top:6px;white-space:pre-wrap;max-height:90px;overflow:auto}
+  .tabs{display:flex;gap:4px;padding:8px 14px 0;background:var(--panel);border-bottom:1px solid var(--line);flex:0 0 auto}
+  .tab{padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;color:var(--muted);border:1px solid transparent;border-bottom:0}
+  .tab.active{background:#0b0e13;color:var(--text);border-color:var(--line)}
+  .pane{flex:1;min-height:0;display:none;flex-direction:column}
+  .pane.active{display:flex}
+  .logs{flex:1;overflow:auto;padding:12px 16px;font:12.5px/1.65 "Cascadia Mono",Consolas,monospace;
+        background:#0b0e13;white-space:pre-wrap;word-break:break-all}
+  .logs .t{color:#5b6478}
+  .logs .ok{color:var(--ok)} .logs .warn{color:var(--warn)} .logs .err{color:var(--err)} .logs .hl{color:var(--accent)}
+  .toolbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);
+           border-top:1px solid var(--line);font-size:12px;color:var(--muted);flex:0 0 auto}
+  .toolbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+  .hist{flex:1;overflow:auto;padding:14px 16px;background:#0b0e13}
+  .hitem{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel)}
+  .hitem .top{display:flex;align-items:center;gap:10px;font-size:13px}
+  .hitem .st{font-weight:600}
+  .hitem .meta{color:var(--muted);font-size:12px;margin-top:3px}
+  .shots{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .shots img{height:64px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+  .shots img:hover{border-color:var(--accent)}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:99}
+  .modal.show{display:flex}
+  .modal img{max-width:92vw;max-height:88vh;border-radius:8px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>斗罗大陆 H5 · 日常自动化</h1>
+  <span id="state" class="pill">未启动</span>
+  <span id="conn" class="pill">连接中…</span>
+  <span class="pill" id="acct-pill"></span>
+  <span style="flex:1"></span>
+  <span class="pill" id="clock"></span>
+</header>
+
+<main>
+  <aside>
+    <div class="card">
+      <h2>账号（本地保存）</h2>
+      <div class="field">
+        <select id="acct-select"></select>
+      </div>
+      <div class="row" style="margin-top:0">
+        <button class="ghost" id="btn-acct-add">新增</button>
+        <button class="ghost" id="btn-acct-del">删除</button>
+      </div>
+      <div id="accel-info" class="hint" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="ghost" id="btn-accel-clear" style="font-size:12px;padding:6px">清除加速URL缓存</button>
+      </div>
+      <div id="acct-editor" style="display:none;margin-top:10px">
+        <div class="field"><label>备注名</label><input id="acct-name" placeholder="如：1号"></div>
+        <div class="field"><label>账号</label><input id="acct-account" placeholder="游戏账号"></div>
+        <div class="field"><label>密码</label><input id="acct-password" type="password" placeholder="密码"></div>
+        <div class="row">
+          <button class="primary" id="btn-acct-save">保存</button>
+          <button class="ghost" id="btn-acct-cancel">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card progress">
+      <div class="num"><span id="act">--</span> <small>/ <span id="tgt">120</span> 活跃度</small></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="phase">阶段：<b id="phase">待启动</b></div>
+      <div class="err" id="err"></div>
+    </div>
+
+    <div class="card">
+      <h2>运行</h2>
+      <div class="field"><label>目标活跃度</label><input id="target" type="number" value="120" min="1" max="500"></div>
+      <div class="row">
+        <button id="btn-start" class="primary">开始</button>
+        <button id="btn-stop" class="danger" disabled>停止</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>定时任务</h2>
+      <div class="field">
+        <label><input type="checkbox" id="sch-enabled" style="width:auto"> 每天自动运行</label>
+      </div>
+      <div class="field"><label>时间（逗号分隔，24h）</label><input id="sch-times" placeholder="08:00,20:00"></div>
+      <div class="field"><label>使用账号</label><select id="sch-account"></select></div>
+      <div class="row"><button class="primary" id="btn-save-cfg">保存配置</button></div>
+      <div class="hint">定时器每 20 秒检查一次；到点且未在运行就自动开跑。</div>
+    </div>
+  </aside>
+
+  <section>
+    <div class="tabs">
+      <div class="tab active" data-pane="pane-logs">日志</div>
+      <div class="tab" data-pane="pane-hist">历史运行 <span class="pill" id="hist-count">0</span></div>
+    </div>
+
+    <div class="pane active" id="pane-logs">
+      <div class="logs" id="logs"></div>
+      <div class="toolbar">
+        <label><input type="checkbox" id="auto-scroll" checked style="width:auto"> 自动滚动</label>
+        <label><input type="checkbox" id="filter-ok" style="width:auto"> 只看关键行</label>
+        <span style="flex:1"></span>
+        <span id="count">0 行</span>
+        <button class="danger" style="flex:0 0 auto;padding:5px 10px;font-size:12px" id="btn-clear">清屏</button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-hist">
+      <div class="hist" id="hist"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><img id="modal-img" alt=""></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let lines = 0, CONFIG = {accounts: [], current: "", target: 120, schedule: {enabled: false, times: [], account: ""}};
+
+/* ---------- 日志 ---------- */
+function classify(t){
+  if(/✘|出错|Error|Traceback|断开|维护/.test(t)) return 'err';
+  if(/✔|完成|达标|成功/.test(t)) return 'ok';
+  if(/⚠|跳过|灰|超时/.test(t)) return 'warn';
+  if(/===|\[计划\]|\[结算\]|\[魂兽森林\]|活跃度/.test(t)) return 'hl';
+  return '';
+}
+function appendLog(text){
+  const box = $('logs'), d = document.createElement('div');
+  d.className = classify(text);
+  const m = text.match(/^\[(\d{2}:\d{2}:\d{2})\]\s?(.*)$/);
+  if(m){
+    const t = document.createElement('span'); t.className='t'; t.textContent='['+m[1]+'] '; d.appendChild(t);
+    d.appendChild(document.createTextNode(m[2]));
+  } else d.textContent = text;
+  box.appendChild(d); lines++; $('count').textContent = lines + ' 行';
+  if($('auto-scroll').checked) box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- 状态 ---------- */
+function renderState(s){
+  $('act').textContent = (s.activity === null || s.activity === undefined) ? '--' : s.activity;
+  $('tgt').textContent = s.target || 120;
+  $('bar').style.width = s.activity ? Math.min(100, s.activity/(s.target||120)*100).toFixed(1)+'%' : '0%';
+  $('phase').textContent = s.phase || '待启动';
+  $('err').textContent = s.error || '';
+  $('acct-pill').textContent = s.account ? ('账号：' + s.account) : '';
+  const st = $('state'); st.className='pill';
+  if(s.running){ st.textContent='运行中'; st.classList.add('running'); }
+  else if(s.phase==='完成'){ st.textContent='已完成'; st.classList.add('done'); }
+  else if(s.error){ st.textContent='出错'; st.classList.add('error'); }
+  else st.textContent='待启动';
+  $('btn-start').disabled = !!s.running;
+  $('btn-stop').disabled = !s.running;
+}
+
+/* ---------- SSE ---------- */
+function connect(){
+  const es = new EventSource('/api/logs');
+  es.onopen = ()=>{ $('conn').textContent='已连接'; };
+  es.onerror = ()=>{ $('conn').textContent='重连中…'; };
+  es.addEventListener('log', e=>{
+    const text = JSON.parse(e.data);
+    if($('filter-ok').checked && classify(text)==='') return;
+    appendLog(text);
+  });
+  es.addEventListener('state', e=>renderState(JSON.parse(e.data)));
+}
+connect();
+
+/* ---------- 配置 ---------- */
+function fillAccountSelects(){
+  const sel = $('acct-select'), sch = $('sch-account');
+  sel.innerHTML = ''; sch.innerHTML = '<option value="">（当前账号）</option>';
+  CONFIG.accounts.forEach((a,i)=>{
+    const o = document.createElement('option'); o.value = i; o.textContent = a.name || a.account;
+    sel.appendChild(o);
+    const o2 = document.createElement('option'); o2.value = a.name || a.account; o2.textContent = a.name || a.account;
+    sch.appendChild(o2);
+  });
+  const cur = CONFIG.accounts.findIndex(a => (a.name||a.account) === CONFIG.current);
+  sel.value = cur >= 0 ? cur : (CONFIG.accounts.length ? 0 : '');
+  renderAccelInfo();
+  $('target').value = CONFIG.target || 120;
+  $('sch-enabled').checked = !!(CONFIG.schedule && CONFIG.schedule.enabled);
+  $('sch-times').value = ((CONFIG.schedule && CONFIG.schedule.times) || []).join(',');
+  sch.value = (CONFIG.schedule && CONFIG.schedule.account) || '';
+}
+function renderAccelInfo(){
+  const i = parseInt($('acct-select').value, 10);
+  const box = $('accel-info');
+  if(isNaN(i) || !CONFIG.accounts[i]){ box.textContent = ''; return; }
+  const a = CONFIG.accounts[i];
+  if(a.accel_url){
+    const age = a.accel_at ? ((Date.now()/1000 - a.accel_at)/60).toFixed(1) : '?';
+    box.innerHTML = `加速版URL：<span style="color:#36c98b">已缓存</span>（${age} 分钟前获取）`;
+  } else {
+    box.innerHTML = '加速版URL：<span style="color:#8b93a7">未获取</span>（首次运行会自动获取）';
+  }
+}
+
+async function loadConfig(){
+  const r = await fetch('/api/config'); CONFIG = await r.json();
+  fillAccountSelects();
+}
+async function saveConfig(){
+  CONFIG.target = parseInt($('target').value||'120',10);
+  CONFIG.schedule = {
+    enabled: $('sch-enabled').checked,
+    times: ($('sch-times').value||'').split(',').map(s=>s.trim()).filter(Boolean),
+    account: $('sch-account').value || ''
+  };
+  const sel = $('acct-select');
+  if(sel.value !== '') CONFIG.current = CONFIG.accounts[parseInt(sel.value,10)].name || CONFIG.accounts[parseInt(sel.value,10)].account;
+  const r = await fetch('/api/config', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(CONFIG)});
+  if(r.ok){ CONFIG = (await r.json()).config; fillAccountSelects(); }
+}
+
+/* ---------- 账号编辑 ---------- */
+let editing = -1;
+$('btn-acct-add').onclick = ()=>{ editing=-1; $('acct-name').value=''; $('acct-account').value=''; $('acct-password').value=''; $('acct-editor').style.display='block'; };
+$('acct-select').onchange = ()=>{ renderAccelInfo(); editing = parseInt($('acct-select').value,10); if(isNaN(editing)) return;
+  const a = CONFIG.accounts[editing]; $('acct-name').value=a.name||''; $('acct-account').value=a.account||''; $('acct-password').value=a.password||'';
+  $('acct-editor').style.display='block'; };
+$('btn-acct-cancel').onclick = ()=>{ $('acct-editor').style.display='none'; };
+$('btn-acct-save').onclick = async ()=>{
+  const name = $('acct-name').value.trim() || $('acct-account').value.trim();
+  const account = $('acct-account').value.trim();
+  const password = $('acct-password').value;
+  if(!account || !password){ alert('账号和密码要填'); return; }
+  if(editing >= 0) CONFIG.accounts[editing] = {name, account, password};
+  else CONFIG.accounts.push({name, account, password});
+  await saveConfig();
+  $('acct-editor').style.display='none';
+  alert('已保存到本地配置');
+};
+$('btn-acct-del').onclick = async ()=>{
+  const i = parseInt($('acct-select').value,10);
+  if(isNaN(i)) return;
+  if(!confirm('删除账号「' + (CONFIG.accounts[i].name||CONFIG.accounts[i].account) + '」？')) return;
+  CONFIG.accounts.splice(i,1); await saveConfig();
+};
+
+/* ---------- 开始/停止 ---------- */
+$('btn-start').onclick = async ()=>{
+  let i = parseInt($('acct-select').value,10);
+  if(isNaN(i) || !CONFIG.accounts[i]){ alert('请先在左侧新增并选择一个账号'); return; }
+  const a = CONFIG.accounts[i];
+  const target = parseInt($('target').value||'120',10);
+  const r = await fetch('/api/start', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({account:a.account, password:a.password, name:a.name||a.account, target})});
+  if(!r.ok) alert('启动失败：' + await r.text());
+};
+$('btn-stop').onclick = async ()=>{ await fetch('/api/stop', {method:'POST'}); };
+$('btn-accel-clear').onclick = async ()=>{
+  const i = parseInt($('acct-select').value,10);
+  if(isNaN(i) || !CONFIG.accounts[i]) return;
+  delete CONFIG.accounts[i].accel_url; delete CONFIG.accounts[i].accel_at;
+  await saveConfig(); renderAccelInfo();
+  alert('已清除加速URL缓存，下次运行会重新获取');
+};
+$('btn-save-cfg').onclick = saveConfig;
+$('btn-clear').onclick = ()=>{ $('logs').innerHTML=''; lines=0; $('count').textContent='0 行'; };
+
+/* ---------- 标签 ---------- */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $(t.dataset.pane).classList.add('active');
+  if(t.dataset.pane === 'pane-hist') loadHistory();
+});
+
+/* ---------- 历史 ---------- */
+async function loadHistory(){
+  const r = await fetch('/api/history'); const d = await r.json();
+  const box = $('hist'); box.innerHTML='';
+  $('hist-count').textContent = d.history.length;
+  if(!d.history.length){ box.innerHTML = '<div class="meta" style="color:#8b93a7">还没有运行记录</div>'; return; }
+  d.history.forEach(h=>{
+    const el = document.createElement('div'); el.className='hitem';
+    const t1 = new Date(h.started*1000).toLocaleString('zh-CN');
+    const st = h.ok ? '<span style="color:#36c98b">✔ 成功</span>' : '<span style="color:#ff5c5c">✘ 失败</span>';
+    el.innerHTML = `<div class="top">${st}
+        <span class="meta">${t1} · ${h.duration}s · 账号 ${h.account||'-'} · 活跃度 ${h.activity ?? '-'} / ${h.target}</span></div>
+      ${h.error ? `<div class="meta" style="color:#ff5c5c">${h.error}</div>` : ''}`;
+    if(h.shots && h.shots.length){
+      const s = document.createElement('div'); s.className='shots';
+      h.shots.slice(-6).forEach(name=>{
+        const img = document.createElement('img');
+        img.src = '/shots/' + encodeURIComponent(h.shot_dir) + '/' + encodeURIComponent(name);
+        img.title = name;
+        img.onclick = ()=>{ $('modal-img').src = img.src; $('modal').classList.add('show'); };
+        s.appendChild(img);
+      });
+      el.appendChild(s);
+    }
+    box.appendChild(el);
+  });
+}
+$('modal').onclick = ()=>$('modal').classList.remove('show');
+
+/* ---------- 初始化 ---------- */
+setInterval(()=>{ $('clock').textContent = new Date().toLocaleTimeString('zh-CN'); }, 1000);
+fetch('/api/status').then(r=>r.json()).then(renderState);
+loadConfig();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>摸鱼江湖 · 本地测试用网页游戏</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #10141c; color: #e8eef7; font-family: "Microsoft YaHei", system-ui, sans-serif; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #7f8ea8; font-size: 13px; margin-bottom: 18px; }
+  .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+  .card { background: #1a2130; border: 1px solid #263149; border-radius: 10px; padding: 12px; }
+  .card .k { color: #7f8ea8; font-size: 12px; }
+  .card .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .card .v small { font-size: 13px; color: #7f8ea8; font-weight: 400; }
+  .bar { height: 6px; background: #0d1119; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: linear-gradient(90deg, #4f8cff, #7bd0ff); width: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  button { background: #2a4d8f; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 15px; cursor: pointer; font-family: inherit; }
+  button:hover:not(:disabled) { background: #3560ad; }
+  button:disabled { background: #232b3b; color: #5d6b83; cursor: not-allowed; }
+  button.gold { background: #8a6a1f; }
+  button.gold:hover:not(:disabled) { background: #a9812a; }
+  button.up { background: #7a2f6a; }
+  button.up:hover:not(:disabled) { background: #973b83; }
+  .log { background: #0d1119; border: 1px solid #263149; border-radius: 10px; padding: 12px; height: 170px; overflow-y: auto; font-size: 13px; line-height: 1.8; font-family: Consolas, monospace; }
+  .log div { color: #8fb4ff; }
+  .log div.warn { color: #ffb86b; }
+  .note { margin-top: 14px; color: #5d6b83; font-size: 12px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>摸鱼江湖 <span style="font-size:12px;color:#5d6b83">· 本地测试页（假游戏，不联网）</span></h1>
+  <div class="sub">这个页面专门用来测试你的网页自动化智能体：状态是真实变化的，但没有任何真实游戏数据。</div>
+
+  <div class="hud">
+    <div class="card"><div class="k">等级</div><div class="v" id="lv">1</div></div>
+    <div class="card"><div class="k">金币</div><div class="v" id="gold">0</div></div>
+    <div class="card"><div class="k">体力</div><div class="v"><span id="stamina">50</span><small> / <span id="staminaMax">50</span></small></div>
+      <div class="bar"><i id="staminaBar" style="width:100%"></i></div></div>
+    <div class="card"><div class="k">经验</div><div class="v"><span id="exp">0</span><small> / <span id="expNeed">100</span></small></div>
+      <div class="bar"><i id="expBar" style="width:0%"></i></div></div>
+  </div>
+
+  <div class="actions">
+    <button id="btn-charge" class="gold" onclick="charge()">领取金币</button>
+    <button id="btn-fight" onclick="fight()">讨伐妖兽</button>
+    <button id="btn-meditate" onclick="meditate()">打坐恢复</button>
+    <button id="btn-upgrade" class="up" onclick="upgrade()">升级</button>
+  </div>
+
+  <div class="log" id="log"></div>
+
+  <div class="note">
+    规则：讨伐妖兽消耗 10 体力，获得 8 金币 + 30 经验；经验满自动升一级；升级需 100 金币，
+    等级 +1、体力上限 +20 并回满。按钮有冷却时间，冷却中会变灰（disabled）并显示剩余秒数。<br>
+    提示：自动化智能体要做的，就是"看状态 → 选按钮 → 等结果 → 再看状态"。
+  </div>
+</div>
+
+<script>
+const S = {
+  lv: 1, gold: 0, stamina: 50, staminaMax: 50, exp: 0, expNeed: 100,
+  cooldown: { charge: 0, meditate: 0 }
+};
+const NOW = () => Date.now();
+// 数值特意调得节奏快，让演示在 20-30 步内跑完；做成真实游戏时按需修改
+const costs = { fightStamina: 10, fightGold: 8, fightExp: 30, upgradeGold: 100, chargeGold: 20, meditateStamina: 30 };
+
+function el(id) { return document.getElementById(id); }
+
+function log(msg, warn) {
+  const box = el('log');
+  const d = document.createElement('div');
+  if (warn) d.className = 'warn';
+  d.textContent = '[' + new Date().toLocaleTimeString('zh-CN', {hour12:false}) + '] ' + msg;
+  box.prepend(d);
+  while (box.children.length > 40) box.lastChild.remove();
+}
+
+function remain(until) {
+  const ms = until - NOW();
+  return ms > 0 ? Math.ceil(ms / 1000) : 0;
+}
+
+function render() {
+  el('lv').textContent = S.lv;
+  el('gold').textContent = S.gold;
+  el('stamina').textContent = S.stamina;
+  el('staminaMax').textContent = S.staminaMax;
+  el('exp').textContent = S.exp;
+  el('expNeed').textContent = S.expNeed;
+  el('staminaBar').style.width = Math.max(0, Math.min(100, S.stamina / S.staminaMax * 100)) + '%';
+  el('expBar').style.width = Math.max(0, Math.min(100, S.exp / S.expNeed * 100)) + '%';
+
+  el('btn-fight').disabled = S.stamina < costs.fightStamina;
+  el('btn-upgrade').disabled = S.gold < costs.upgradeGold;
+
+  const c1 = remain(S.cooldown.charge);
+  el('btn-charge').disabled = c1 > 0;
+  el('btn-charge').textContent = c1 > 0 ? '领取金币(' + c1 + 's)' : '领取金币';
+
+  const c2 = remain(S.cooldown.meditate);
+  el('btn-meditate').disabled = c2 > 0 || S.stamina >= S.staminaMax;
+  el('btn-meditate').textContent = c2 > 0 ? '打坐恢复(' + c2 + 's)' : '打坐恢复';
+}
+
+function charge() {
+  if (remain(S.cooldown.charge) > 0) return log('领取金币还在冷却', true);
+  S.gold += costs.chargeGold;
+  S.cooldown.charge = NOW() + 3000;
+  log('领取金币 +' + costs.chargeGold + '（当前 ' + S.gold + '）');
+  render();
+}
+
+function meditate() {
+  if (remain(S.cooldown.meditate) > 0) return log('打坐还在冷却', true);
+  const add = Math.min(costs.meditateStamina, S.staminaMax - S.stamina);
+  if (add <= 0) return log('体力已满，无需打坐', true);
+  S.stamina += add;
+  S.cooldown.meditate = NOW() + 3000;
+  log('打坐恢复 +' + add + ' 体力（当前 ' + S.stamina + '）');
+  render();
+}
+
+function fight() {
+  if (S.stamina < costs.fightStamina) return log('体力不足，无法讨伐', true);
+  S.stamina -= costs.fightStamina;
+  S.gold += costs.fightGold;
+  S.exp += costs.fightExp;
+  log('讨伐妖兽：+' + costs.fightGold + ' 金币、+' + costs.fightExp + ' 经验、-' + costs.fightStamina + ' 体力');
+  while (S.exp >= S.expNeed) {
+    S.exp -= S.expNeed;
+    S.lv += 1;
+    S.expNeed = Math.round(S.expNeed * 1.5);
+    S.staminaMax += 10;
+    S.stamina = S.staminaMax;
+    log('经验已满，自动升到 Lv.' + S.lv + '！体力上限 ' + S.staminaMax);
+  }
+  render();
+}
+
+function upgrade() {
+  if (S.gold < costs.upgradeGold) return log('金币不足，升级需要 ' + costs.upgradeGold, true);
+  S.gold -= costs.upgradeGold;
+  S.lv += 1;
+  S.staminaMax += 20;
+  S.stamina = S.staminaMax;
+  S.exp = 0;
+  log('升级成功！当前 Lv.' + S.lv + '，体力上限 ' + S.staminaMax);
+  render();
+}
+
+setInterval(render, 300);
+render();
+log('游戏已就绪，请开始你的冒险');
+</script>
+</body>
+</html>
